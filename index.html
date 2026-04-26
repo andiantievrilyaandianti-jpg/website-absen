@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Absensi Bulanan</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #74ebd5, #acb6e5);
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+h1 {
+    text-align: center;
+}
+
+select, input, button {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #45a049;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Warna status */
+.hadir { background-color: #a5d6a7; }
+.izin { background-color: #fff59d; }
+.sakit { background-color: #90caf9; }
+.alpha { background-color: #ef9a9a; }
+
+.action-btn {
+    background: red;
+    border: none;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📋 Absensi Bulanan</h1>
+
+    <!-- Pilih bulan -->
+    <select id="bulan">
+        <option>Januari</option>
+        <option>Februari</option>
+        <option>Maret</option>
+        <option>April</option>
+        <option>Mei</option>
+        <option>Juni</option>
+        <option>Juli</option>
+        <option>Agustus</option>
+        <option>September</option>
+        <option>Oktober</option>
+        <option>November</option>
+        <option>Desember</option>
+    </select>
+
+    <br>
+
+    <!-- Input nama -->
+    <input type="text" id="nama" placeholder="Masukkan Nama">
+    <button onclick="tambahData()">Tambah</button>
+
+    <!-- Tabel -->
+    <table>
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Minggu 1</th>
+                <th>Minggu 2</th>
+                <th>Minggu 3</th>
+                <th>Minggu 4</th>
+                <th>Keterangan</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tabelData"></tbody>
+    </table>
+</div>
+
+<script>
+let data = [];
+
+function tambahData() {
+    let nama = document.getElementById("nama").value;
+    if (nama === "") {
+        alert("Nama tidak boleh kosong!");
+        return;
+    }
+
+    data.push({
+        nama: nama,
+        minggu: [false, false, false, false],
+        keterangan: "hadir"
+    });
+
+    document.getElementById("nama").value = "";
+    render();
+}
+
+function render() {
+    let tabel = document.getElementById("tabelData");
+    tabel.innerHTML = "";
+
+    data.forEach((item, index) => {
+        let row = `<tr>
+            <td contenteditable="true" oninput="editNama(${index}, this.innerText)">${item.nama}</td>
+            
+            ${item.minggu.map((m, i) => `
+                <td>
+                    <input type="checkbox" ${m ? "checked" : ""} 
+                    onchange="toggleMinggu(${index}, ${i})">
+                </td>
+            `).join("")}
+            
+            <td>
+                <select onchange="ubahKeterangan(${index}, this.value)" class="${item.keterangan}">
+                    <option value="hadir" ${item.keterangan=="hadir"?"selected":""}>Hadir</option>
+                    <option value="izin" ${item.keterangan=="izin"?"selected":""}>Izin</option>
+                    <option value="sakit" ${item.keterangan=="sakit"?"selected":""}>Sakit</option>
+                    <option value="alpha" ${item.keterangan=="alpha"?"selected":""}>Alpha</option>
+                </select>
+            </td>
+
+            <td>
+                <button class="action-btn" onclick="hapus(${index})">Hapus</button>
+            </td>
+        </tr>`;
+
+        tabel.innerHTML += row;
+    });
+}
+
+function toggleMinggu(index, mingguIndex) {
+    data[index].minggu[mingguIndex] = !data[index].minggu[mingguIndex];
+}
+
+function ubahKeterangan(index, value) {
+    data[index].keterangan = value;
+    render();
+}
+
+function editNama(index, value) {
+    data[index].nama = value;
+}
+
+function hapus(index) {
+    data.splice(index, 1);
+    render();
+}
+</script>
+
+</body>
+</html>
